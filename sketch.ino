@@ -2,6 +2,7 @@
 const int DHT_PIN = 4;
 DHT dht(DHT_PIN, DHT22);
 const int LED_PIN = 18;
+const float TEMP_THRESHOLD = 30.0;
 int readingCount = 0;
 void setup() {
   Serial.begin(115200);
@@ -11,18 +12,19 @@ void setup() {
 }
 
 void loop() {
-  digitalWrite(LED_PIN, HIGH);
-  delay(1000);
-
-  digitalWrite(LED_PIN, LOW);
-  delay(1000);
-
+  delay(2000);
   float temperature = dht.readTemperature();
   float humidity = dht.readHumidity();
 
   if (isnan(temperature) || isnan(humidity)) {
     Serial.println("Failed to read DHT22");
     return;
+  }
+
+  if (temperature >= TEMP_THRESHOLD) {
+    digitalWrite(LED_PIN, HIGH);
+  } else {
+    digitalWrite(LED_PIN, LOW);
   }
 
   readingCount++;
