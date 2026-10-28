@@ -20,6 +20,27 @@ unsigned long lastSampleTime = 0;
 // Number of successful sensor readings
 int readingCount = 0;
 
+// Operating states of the monitoring system
+enum SystemState {
+  NORMAL,
+  TEMP_ALARM,
+  SENSOR_ERROR
+};
+
+// Convert a system state into readable serial output
+const char* stateToString(SystemState state) {
+  switch (state) {
+    case NORMAL:
+      return "NORMAL";
+    case TEMP_ALARM:
+      return "TEMP_ALARM";
+    case SENSOR_ERROR:
+      return "SENSOR_ERROR";
+    default:
+      return "UNKNOWN";
+  }
+}
+
 void setup() {
   // Initialize serial communication and hardware
   Serial.begin(115200);
@@ -44,9 +65,18 @@ void loop() {
   float temperature = dht.readTemperature();
   float humidity = dht.readHumidity();
 
-  // Skip invalid readings; the LED retains its previous state
+  SystemState state;
+
   if (isnan(temperature) || isnan(humidity)) {
-    Serial.println("Failed to read DHT22");
+    state = SENSOR_ERROR;
+
+    // Keep the LED on to indicate that attention is required.
+    // Preserve alarmActive until a valid temperature is available.
+    digitalWrite(LED_PIN, HIGH);
+
+    Serial.print("State: ");
+    Serial.print(stateToString(state));
+    Serial.println(" | Failed to read DHT22");
     return;
   }
 
@@ -57,7 +87,9 @@ void loop() {
     alarmActive = false;
   }
 
-  digitalWrite(LED_PIN, alarmActive ? HIGH : LOW);
+  state = alarmActive ? TEMP_ALARM : NORMAL;
+
+  digitalWrite(LED_PIN, state == NORMAL ? LOW : HIGH);
 
   readingCount++;
 
@@ -69,5 +101,7 @@ void loop() {
   Serial.print(" C | Humidity: ");
   Serial.print(humidity);
   Serial.print(" % | Alarm: ");
-  Serial.println(alarmActive ? "ON" : "OFF");
+  Serial.print(alarmActive ? "ON" : "OFF");
+  Serial.print(" | State: ");
+  Serial.println(stateToString(state));
 }

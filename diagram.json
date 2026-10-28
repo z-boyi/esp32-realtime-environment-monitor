@@ -17,7 +17,7 @@
       "id": "dht1",
       "top": -76.5,
       "left": -159,
-      "attrs": { "temperature": "-21.6" }
+      "attrs": { "temperature": "-7.5", "humidity": "82" }
     }
   ],
   "connections": [
@@ -28,7 +28,7 @@
     [ "led1:A", "r1:2", "green", [ "v0" ] ],
     [ "dht1:SDA", "esp:4", "green", [ "v0" ] ],
     [ "dht1:GND", "esp:GND.1", "black", [ "v0" ] ],
-    [ "esp:3V3", "dht1:VCC", "red", [ "h-47.85", "v105.6", "h-96" ] ]
+    [ "dht1:VCC", "esp:3V3", "red", [ "v19.2", "h96", "v-105.6" ] ]
   ],
   "dependencies": {}
 }
