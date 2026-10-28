@@ -12,7 +12,13 @@
       "left": 124.8,
       "attrs": { "value": "240" }
     },
-    { "type": "wokwi-dht22", "id": "dht1", "top": -76.5, "left": -159, "attrs": {} }
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -76.5,
+      "left": -159,
+      "attrs": { "temperature": "-21.6" }
+    }
   ],
   "connections": [
     [ "esp:TX", "$serialMonitor:RX", "", [] ],
