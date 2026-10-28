@@ -6,8 +6,12 @@ const int LED_PIN = 18;
 
 DHT dht(DHT_PIN, DHT22);
 
-// Alarm threshold in degrees Celsius
-const float TEMP_THRESHOLD = 30.0;
+// Separate thresholds prevent rapid alarm switching
+const float TEMP_ALARM_ON = 30.0;
+const float TEMP_ALARM_OFF = 28.0;
+
+// Remember whether the temperature alarm is active
+bool alarmActive = false;
 
 // Sampling interval in milliseconds
 const unsigned long SAMPLE_INTERVAL = 2000;
@@ -46,12 +50,14 @@ void loop() {
     return;
   }
 
-  // Turn on the LED when the temperature reaches the threshold
-  if (temperature >= TEMP_THRESHOLD) {
-    digitalWrite(LED_PIN, HIGH);
-  } else {
-    digitalWrite(LED_PIN, LOW);
+  // Activate at 30 C; clear at 28 C; retain state in between
+  if (!alarmActive && temperature >= TEMP_ALARM_ON) {
+    alarmActive = true;
+  } else if (alarmActive && temperature <= TEMP_ALARM_OFF) {
+    alarmActive = false;
   }
+
+  digitalWrite(LED_PIN, alarmActive ? HIGH : LOW);
 
   readingCount++;
 
@@ -62,5 +68,6 @@ void loop() {
   Serial.print(temperature);
   Serial.print(" C | Humidity: ");
   Serial.print(humidity);
-  Serial.println(" %");
+  Serial.print(" % | Alarm: ");
+  Serial.println(alarmActive ? "ON" : "OFF");
 }
