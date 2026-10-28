@@ -1,24 +1,28 @@
 {
-    "version": 1,
-    "author": "Boyi Zhang",
-    "editor": "wokwi",
-    "parts": [
-      { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -9.6, "left": -14.36, "attrs": {} },
-      { "type": "wokwi-led", "id": "led1", "top": -13.2, "left": 167, "attrs": { "color": "red" } },
-      {
-        "type": "wokwi-resistor",
-        "id": "r1",
-        "top": 90.35,
-        "left": 124.8,
-        "attrs": { "value": "240" }
-      }
-    ],
-    "connections": [
-      [ "esp:TX", "$serialMonitor:RX", "", [] ],
-      [ "esp:RX", "$serialMonitor:TX", "", [] ],
-      [ "esp:18", "r1:1", "green", [ "h0" ] ],
-      [ "esp:GND.3", "led1:C", "black", [ "h0" ] ],
-      [ "led1:A", "r1:2", "green", [ "v0" ] ]
-    ],
-    "dependencies": {}
-  }
+  "version": 1,
+  "author": "Boyi Zhang",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -76.8, "left": -4.76, "attrs": {} },
+    { "type": "wokwi-led", "id": "led1", "top": -51.6, "left": 167, "attrs": { "color": "red" } },
+    {
+      "type": "wokwi-resistor",
+      "id": "r1",
+      "top": 42.35,
+      "left": 124.8,
+      "attrs": { "value": "240" }
+    },
+    { "type": "wokwi-dht22", "id": "dht1", "top": -76.5, "left": -159, "attrs": {} }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:18", "r1:1", "green", [ "h0" ] ],
+    [ "esp:GND.3", "led1:C", "black", [ "h0" ] ],
+    [ "led1:A", "r1:2", "green", [ "v0" ] ],
+    [ "dht1:SDA", "esp:4", "green", [ "v0" ] ],
+    [ "dht1:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "esp:3V3", "dht1:VCC", "red", [ "h-47.85", "v105.6", "h-96" ] ]
+  ],
+  "dependencies": {}
+}
