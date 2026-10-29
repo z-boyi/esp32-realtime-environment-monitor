@@ -1,4 +1,4 @@
-# Functional Tests
+## Functional Tests
 
 Tests are performed using the Wokwi ESP32 simulation.
 Sampling interval: 2000 ms.
@@ -15,3 +15,14 @@ Alarm clearing threshold: 28 C.
 | Humidity reading | Change humidity from 40% to 70% | Serial output updates to approximately 70% | Serial output shows 70.00% | PASS |
 | Sensor failure | Stop simulation, disconnect DHT22 data wire, restart | LED ON; state SENSOR_ERROR | LED ON; State: SENSOR_ERROR; Failed to read DHT22 | PASS |
 | Sensor restored after restart | Stop simulation, reconnect data wire, restart at 25 C | Valid readings; LED OFF; state NORMAL | Valid readings; LED OFF; state NORMAL | PASS |
+
+## OLED Integration Tests
+
+| Test | Expected result | Actual result | Status |
+|---|---|---|---|
+| Normal display | Valid readings and NORMAL | Valid readings and NORMAL | PASS |
+| Alarm display | TEMP_ALARM at 30 C; retained at 29 C | TEMP_ALARM at 30 C; retained at 29 C | PASS |
+| Alarm clearing | NORMAL at 28 C | NORMAL at 28 C| PASS |
+| Humidity update | Display updates to 70.0% | Display updates to 70.0% | PASS |
+| Sensor error display | Error message and SENSOR_ERROR; no numeric readings | Error message and SENSOR_ERROR; no numeric readings | PASS |
+| Sensor restored after restart | Valid readings displayed again | Valid readings displayed again | PASS |
