@@ -1,4 +1,7 @@
 #include <DHT.h>
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
 
 // Hardware configuration
 const int DHT_PIN = 4;
@@ -19,6 +22,10 @@ unsigned long lastSampleTime = 0;
 
 // Number of successful sensor readings
 int readingCount = 0;
+
+// OLED configuration: 128 x 64 pixels, no dedicated reset pin
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+bool displayReady = false;
 
 // Operating states of the monitoring system
 enum SystemState {
@@ -41,6 +48,40 @@ const char* stateToString(SystemState state) {
   }
 }
 
+// Draw the latest readings and system state
+void updateDisplay(float temperature, float humidity,
+                   SystemState state) {
+  if (!displayReady) {
+    return;
+  }
+
+  display.clearDisplay();
+  display.setCursor(0, 0);
+  display.println("ESP32 Monitor");
+  display.println();
+
+  if (state == SENSOR_ERROR) {
+    // Do not show invalid readings
+    display.println("Sensor read failed");
+    display.println("Check DHT22 wiring");
+  } else {
+    display.print("Temp: ");
+    display.print(temperature, 1);
+    display.println(" C");
+
+    display.print("Humidity: ");
+    display.print(humidity, 1);
+    display.println(" %");
+  }
+
+  display.println();
+  display.print("State: ");
+  display.println(stateToString(state));
+
+  // Transfer the drawing buffer to the physical display
+  display.display();
+}
+
 void setup() {
   // Initialize serial communication and hardware
   Serial.begin(115200);
@@ -48,6 +89,23 @@ void setup() {
   dht.begin();
 
   Serial.println("ESP32 System Started");
+
+  // Initialize I2C: SDA = GPIO 21, SCL = GPIO 22
+  Wire.begin(21, 22);
+
+  displayReady = display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+
+  if (!displayReady) {
+    Serial.println("OLED initialization failed");
+  } else {
+    display.clearDisplay();
+    display.setTextSize(1);
+    display.setTextColor(SSD1306_WHITE);
+    display.setCursor(0, 0);
+    display.println("ESP32 Monitor");
+    display.println("Waiting for data...");
+    display.display();
+  }
 }
 
 void loop() {
@@ -77,6 +135,7 @@ void loop() {
     Serial.print("State: ");
     Serial.print(stateToString(state));
     Serial.println(" | Failed to read DHT22");
+    updateDisplay(temperature, humidity, state);
     return;
   }
 
@@ -104,4 +163,6 @@ void loop() {
   Serial.print(alarmActive ? "ON" : "OFF");
   Serial.print(" | State: ");
   Serial.println(stateToString(state));
+
+  updateDisplay(temperature, humidity, state);
 }
