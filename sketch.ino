@@ -82,6 +82,25 @@ void updateDisplay(float temperature, float humidity,
   display.display();
 }
 
+// Update the alarm using hysteresis and return the system state
+SystemState updateAlarm(float temperature, bool sensorValid) {
+  if (!sensorValid) {
+    digitalWrite(LED_PIN, HIGH);
+    return SENSOR_ERROR;
+  }
+
+  // Retain the previous alarm state between the two thresholds
+  if (!alarmActive && temperature >= TEMP_ALARM_ON) {
+    alarmActive = true;
+  } else if (alarmActive && temperature <= TEMP_ALARM_OFF) {
+    alarmActive = false;
+  }
+
+  digitalWrite(LED_PIN, alarmActive ? HIGH : LOW);
+
+  return alarmActive ? TEMP_ALARM : NORMAL;
+}
+
 void setup() {
   // Initialize serial communication and hardware
   Serial.begin(115200);
@@ -123,32 +142,18 @@ void loop() {
   float temperature = dht.readTemperature();
   float humidity = dht.readHumidity();
 
-  SystemState state;
+  // Validate readings and update the alarm
+  bool sensorValid = !isnan(temperature) && !isnan(humidity);
+  SystemState state = updateAlarm(temperature, sensorValid);
 
-  if (isnan(temperature) || isnan(humidity)) {
-    state = SENSOR_ERROR;
-
-    // Keep the LED on to indicate that attention is required.
-    // Preserve alarmActive until a valid temperature is available.
-    digitalWrite(LED_PIN, HIGH);
-
+  if (!sensorValid) {
     Serial.print("State: ");
     Serial.print(stateToString(state));
     Serial.println(" | Failed to read DHT22");
+
     updateDisplay(temperature, humidity, state);
     return;
   }
-
-  // Activate at 30 C; clear at 28 C; retain state in between
-  if (!alarmActive && temperature >= TEMP_ALARM_ON) {
-    alarmActive = true;
-  } else if (alarmActive && temperature <= TEMP_ALARM_OFF) {
-    alarmActive = false;
-  }
-
-  state = alarmActive ? TEMP_ALARM : NORMAL;
-
-  digitalWrite(LED_PIN, state == NORMAL ? LOW : HIGH);
 
   readingCount++;
 
