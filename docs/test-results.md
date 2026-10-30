@@ -26,3 +26,22 @@ Alarm clearing threshold: 28 C.
 | Humidity update | Display updates to 70.0% | Display updates to 70.0% | PASS |
 | Sensor error display | Error message and SENSOR_ERROR; no numeric readings | Error message and SENSOR_ERROR; no numeric readings | PASS |
 | Sensor restored after restart | Valid readings displayed again | Valid readings displayed again | PASS |
+
+## Sensor Fault Injection and Recovery Tests
+
+During simulation, enter `e` in the serial monitor to simulate
+invalid sensor readings. Enter `r` to restore normal readings.
+State changes take effect at the next sampling cycle.
+
+| Test | Procedure | Expected result | Actual result | Status |
+|---|---|---|---|---|
+| Simulated sensor failure | Start at 25 C, enter `e` | SENSOR_ERROR; LED ON; OLED shows error without numeric readings | SENSOR_ERROR; LED ON; OLED shows error without numeric readings | PASS |
+| Recovery without restart | After simulated failure, keep temperature at 25 C and enter `r` | NORMAL; LED OFF; OLED displays valid readings again | NORMAL; LED OFF; OLED displays valid readings again | PASS |
+| Alarm retained after recovery | Trigger alarm at 30 C, enter `e`, change temperature to 29 C, then enter `r` | TEMP_ALARM; LED ON; previous alarm state retained |  TEMP_ALARM; LED ON; previous alarm state retained | PASS |
+| Alarm clears after recovery | After the previous test, decrease temperature to 28 C | NORMAL; LED OFF | NORMAL; LED OFF | PASS |
+
+### Scope
+
+These tests verify software handling of invalid readings and recovery
+without restarting the ESP32. They do not replace physical sensor
+disconnection tests.

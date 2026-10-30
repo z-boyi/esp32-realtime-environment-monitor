@@ -27,6 +27,7 @@ int readingCount = 0;
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
 bool displayReady = false;
 
+
 // Operating states of the monitoring system
 enum SystemState {
   NORMAL,
@@ -101,6 +102,24 @@ SystemState updateAlarm(float temperature, bool sensorValid) {
   return alarmActive ? TEMP_ALARM : NORMAL;
 }
 
+// Test-only fault injection, controlled through the serial monitor
+bool simulateSensorError = false;
+
+// 'e' enables a simulated sensor error; 'r' restores normal readings
+void handleSerialCommands() {
+  while (Serial.available() > 0) {
+    char command = Serial.read();
+
+    if (command == 'e') {
+      simulateSensorError = true;
+      Serial.println("Test: sensor error enabled");
+    } else if (command == 'r') {
+      simulateSensorError = false;
+      Serial.println("Test: normal readings restored");
+    }
+  }
+}
+
 void setup() {
   // Initialize serial communication and hardware
   Serial.begin(115200);
@@ -128,6 +147,8 @@ void setup() {
 }
 
 void loop() {
+  handleSerialCommands();
+
   unsigned long currentTime = millis();
 
   // Skip this iteration until the sampling interval has elapsed.
@@ -143,7 +164,7 @@ void loop() {
   float humidity = dht.readHumidity();
 
   // Validate readings and update the alarm
-  bool sensorValid = !isnan(temperature) && !isnan(humidity);
+  bool sensorValid = !simulateSensorError && !isnan(temperature) && !isnan(humidity);
   SystemState state = updateAlarm(temperature, sensorValid);
 
   if (!sensorValid) {
@@ -174,7 +195,7 @@ void loop() {
   Serial.print("Time: ");
   Serial.print(currentTime);
   Serial.print(" ms | ");
-  
+
   Serial.print(" | State: ");
   Serial.println(stateToString(state));
 
