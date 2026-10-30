@@ -157,6 +157,10 @@ void loop() {
 
   readingCount++;
 
+  // Record when this sampling cycle started
+  Serial.print("Time: ");
+  Serial.print(currentTime);
+  Serial.print(" ms | ");
   // Print the reading number, temperature, and humidity
   Serial.print("Reading ");
   Serial.print(readingCount);
@@ -166,6 +170,11 @@ void loop() {
   Serial.print(humidity);
   Serial.print(" % | Alarm: ");
   Serial.print(alarmActive ? "ON" : "OFF");
+
+  Serial.print("Time: ");
+  Serial.print(currentTime);
+  Serial.print(" ms | ");
+  
   Serial.print(" | State: ");
   Serial.println(stateToString(state));
 
