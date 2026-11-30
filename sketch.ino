@@ -192,10 +192,6 @@ void loop() {
   Serial.print(" % | Alarm: ");
   Serial.print(alarmActive ? "ON" : "OFF");
 
-  Serial.print("Time: ");
-  Serial.print(currentTime);
-  Serial.print(" ms | ");
-
   Serial.print(" | State: ");
   Serial.println(stateToString(state));
 
